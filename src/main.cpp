@@ -15,8 +15,9 @@ int posX = 500;
 int posY = 0;
 int width = 40;
 int height = 40;
-int frame = 0;
-int move = 40;
+int frame = 100;
+int move = 40; // how much a tile moves by, a unit of space in between squares
+
 Rectangle rec1;
 Rectangle rec2;
 Rectangle rec3;
@@ -24,65 +25,116 @@ Rectangle rec4;
 Rectangle border = {float(300),float(0),float(400),float(800)};
 
 
-int tetrisO(Color color)
+int tetrisO(Color color, int startposX)
 {
-	DrawRectangle(posX, posY, width, height, color);    
-	DrawRectangle(posX+move, posY+move, width, height, color);	
-	DrawRectangle(posX+move, posY, width, height, color);
-	DrawRectangle(posX, posY+move, width, height, color);	
+	if (posY<40)
+	{
+	posX = startposX;
+	}
+	rec1 = {float(posX), float(posY), float(width), float(height)};    
+	DrawRectangleRec(rec1, color);
+	rec2 = {float(posX+move), float(posY+move), float(width), float(height)};
+	DrawRectangleRec(rec2, color);   	
+	rec3 = {float(posX+move), float(posY), float(width), float(height)};
+	DrawRectangleRec(rec3, color);   
+	rec4 = {float(posX), float(posY+move), float(width), float(height)};
+	DrawRectangleRec(rec4, color);   
 	return 0;
 }
-int tetrisI(Color color)
+int tetrisI(Color color, int startposX)
 {
-	DrawRectangle(posX, posY, width, height, color);    
-	DrawRectangle(posX, posY+move, width, height, color);	
-	DrawRectangle(posX, posY+(2*move), width, height, color);
-	DrawRectangle(posX, posY+(3*move), width, height, color);	
-	return 0;
-}
-int tetrisS(Color color)
-{
-	DrawRectangle(posX, posY, width, height, color);    
-	DrawRectangle(posX+move, posY, width, height, color);	
-	DrawRectangle(posX+move, posY-move, width, height, color);
-	DrawRectangle(posX+(2*move), posY-move, width, height, color);	
-	return 0;
-}
-int tetrisZ(Color color)
-{
-	DrawRectangle(posX, posY, width, height, color);    
-	DrawRectangle(posX+move, posY, width, height, color);	
-	DrawRectangle(posX+move, posY+move, width, height, color);
-	DrawRectangle(posX+(2*move), posY+move, width, height, color);	
-	return 0;
-}
-int tetrisL(Color color)
-{
-	rec1 = {float(posX), float(posY), float(width), float(height)};
-	DrawRectangle(posX, posY, width, height, color);    
+	if (posY<40)
+	{
+	posX = startposX;
+	}
+	rec1 = {float(posX), float(posY), float(width), float(height)};    
+	DrawRectangleRec(rec1, color);   
 	rec2 = {float(posX), float(posY+move), float(width), float(height)};
-	DrawRectangle(posX, posY+move, width, height, color);	
+	DrawRectangleRec(rec2, color);   
 	rec3 = {float(posX), float(posY+(2*move)), float(width), float(height)};
-	DrawRectangle(posX, posY+(2*move), width, height, color);
+	DrawRectangleRec(rec3, color);   
+	rec4 = {float(posX), float(posY+(3*move)), float(width), float(height)};
+	DrawRectangleRec(rec4, color);   	
+	return 0;
+}
+int tetrisS(Color color, int startposX)
+{
+	if (posY<40)
+	{
+	posX = startposX;
+	}
+	rec1 = {float(posX), float(posY), float(width), float(height)};    
+	DrawRectangleRec(rec1, color);   
+	rec2 = {float(posX+move), float(posY), float(width), float(height)};
+	DrawRectangleRec(rec2, color);   	
+	rec3 = {float(posX+move), float(posY-move), float(width), float(height)};
+	DrawRectangleRec(rec3, color);   
+	rec4 = {float(posX+(2*move)), float(posY-move), float(width), float(height)};
+	DrawRectangleRec(rec4, color);   
+	return 0;
+}
+int tetrisZ(Color color, int startposX)
+{
+	if (posY<40)
+	{
+	posX = startposX;
+	}
+	rec1 = {float(posX), float(posY), float(width), float(height)};    
+	DrawRectangleRec(rec1, color);    
+	rec2 = {float(posX+move), float(posY), float(width), float(height)};
+	DrawRectangleRec(rec2, color);	
+	rec3 = {float(posX+move), float(posY+move), float(width), float(height)};
+	DrawRectangleRec(rec3, color);   
+	rec4 = {float(posX+(2*move)), float(posY+move), float(width), float(height)};
+	DrawRectangleRec(rec4, color);	
+	return 0;
+}
+int tetrisL(Color color, int startposX)
+{
+	if (posY<40)
+	{
+	posX = startposX;
+	}
+	rec1 = {float(posX), float(posY), float(width), float(height)};
+	DrawRectangleRec(rec1, color);    
+	rec2 = {float(posX), float(posY+move), float(width), float(height)};
+	DrawRectangleRec(rec2, color);	
+	rec3 = {float(posX), float(posY+(2*move)), float(width), float(height)};
+	DrawRectangleRec(rec3, color);
 	rec4 = {float(posX+move), float(posY+(2*move)), float(width), float(height)};
-	DrawRectangle(posX+move, posY+(2*move), width, height, color);	
+	DrawRectangleRec(rec4, color);	
 	return 0;
 }
-int tetrisJ(Color color)
+int tetrisJ(Color color, int startposX)
 {
-	DrawRectangle(posX, posY, width, height, color);    
-	DrawRectangle(posX, posY+move, width, height, color);	
-	DrawRectangle(posX, posY+(2*move), width, height, color);
-	DrawRectangle(posX-move, posY+(2*move), width, height, color);	
+	if (posY<40)
+	{
+	posX = startposX;
+	}
+	rec1 = {float(posX), float(posY), float(width), float(height)};    
+	DrawRectangleRec(rec1, color);	
+	rec2 = {float(posX), float(posY+(2*move)), float(width), float(height)};
+	DrawRectangleRec(rec2, color);   
+	rec3 = {float(posX), float(posY+move), float(width), float(height)};
+	DrawRectangleRec(rec3, color);   
+	rec4 = {float(posX-move), float(posY+(2*move)), float(width), float(height)};
+	DrawRectangleRec(rec4, color);   
 	return 0;
 }
-int tetrisT(Color color)
+int tetrisT(Color color, int startposX)
 {
-	//Color color = YELLOW;
-	DrawRectangle(posX, posY, width, height, color);    
-	DrawRectangle(posX-move, posY, width, height, color);	
-	DrawRectangle(posX+move, posY, width, height, color);
-	DrawRectangle(posX, posY+move, width, height, color);	
+	if (posY<40)
+	{
+	posX = startposX;
+	}
+	rec1 = {float(posX), float(posY), float(width), float(height)};
+	DrawRectangleRec(rec1, color);
+	rec2 = {float(posX-move), float(posY), float(width), float(height)};
+	DrawRectangleRec(rec2, color);   
+	rec3 = {float(posX+move), float(posY), float(width), float(height)};
+	DrawRectangleRec(rec3, color);   
+	rec4 = {float(posX), float(posY+move), float(width), float(height)};
+	DrawRectangleRec(rec4, color);   
 	return 0;
 }
 int userInput()
@@ -103,17 +155,11 @@ int userInput()
 }
 int gravity()
 {
-	if (frame%100 == 0)
+	if (frame%100 == 0 && frame > 200)
 		{
 			posY += move;
 		}
 	return 0;	
-}
-int invisible()
-{
-	posY += move;
-	tetrisI(BLANK);
-	return 0;
 }
 int collision()
 {
@@ -145,24 +191,34 @@ int main ()
 		BeginDrawing();
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
-		DrawTexture(grid, 300, 0, GRAY);
+		DrawTexture(grid, 280, 0, GRAY);
 		gravity();
 
-		//tetrisO(YELLOW);
-		//tetrisI(BLUE);
-		//tetrisS(RED);
-		//tetrisZ(GREEN);		
-		tetrisL(ORANGE);		
-		//tetrisJ(PINK);
-		//tetrisT(PURPLE);	
+		tetrisO(YELLOW, (2*move));
+		//tetrisI(BLUE, (5*move));
+		//tetrisS(RED, (8*move));
+		tetrisZ(GREEN, (11*move));		
+		//tetrisL(ORANGE, (14*move));		
+		//tetrisJ(PINK, (17*move));
+		//tetrisT(PURPLE, (20*move));	
 		
 		userInput();
-		
 		collision();
+		//hud
 		frame += 1;
-		std::string text = std::to_string(frame);
-		const char * cstr = text.c_str();
-		DrawText(cstr, 50,200,20,WHITE);
+		std::string strframe = std::to_string(frame);
+		const char * cstrframe = strframe.c_str();
+		DrawText(cstrframe, 50,200,20,WHITE);
+		
+		std::string strposX = std::to_string(posX);
+		const char * cstrposX = strposX.c_str();
+		DrawText(cstrposX, 800,100,20,WHITE);
+		
+		std::string strposY = std::to_string(posY);
+		const char * cstrposY = strposY.c_str();
+		DrawText(cstrposY, 800,200,20,WHITE);
+
+		
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
 		EndDrawing();
 	}
