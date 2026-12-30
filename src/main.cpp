@@ -91,7 +91,6 @@ int tetrisT()
 	DrawRectangle(posX, posY+move, width, height, color);	
 	return 0;
 }
-
 int userInput()
 {
 	if (IsKeyPressed(KEY_D))
@@ -131,6 +130,10 @@ int main ()
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
 		DrawTexture(grid, 300, 0, GRAY);
+		if (frame%100 == 0)
+			{
+				posY += move;
+			}
 
 		//tetrisO();
 		//tetrisI();
