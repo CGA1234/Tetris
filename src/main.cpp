@@ -11,80 +11,74 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include <string>
 
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
-int posX = 300;
+int posX = 500;
 int posY = 0;
 int width = 40;
 int height = 40;
 int frame = 0;
 int move = 40;
+Rectangle rec1;
+Rectangle rec2;
+Rectangle rec3;
+Rectangle rec4;
+Rectangle border = {float(300),float(0),float(400),float(800)};
 
-int tetrisO()
+
+int tetrisO(Color color)
 {
-	Color color = YELLOW;
 	DrawRectangle(posX, posY, width, height, color);    
 	DrawRectangle(posX+move, posY+move, width, height, color);	
 	DrawRectangle(posX+move, posY, width, height, color);
 	DrawRectangle(posX, posY+move, width, height, color);	
 	return 0;
 }
-int tetrisI()
+int tetrisI(Color color)
 {
-	posX += 50;
-	Color color = BLUE;
 	DrawRectangle(posX, posY, width, height, color);    
 	DrawRectangle(posX, posY+move, width, height, color);	
 	DrawRectangle(posX, posY+(2*move), width, height, color);
 	DrawRectangle(posX, posY+(3*move), width, height, color);	
-	posX += -50;
 	return 0;
 }
-int tetrisS()
+int tetrisS(Color color)
 {
-	posX += 100;
-	Color color = RED;
 	DrawRectangle(posX, posY, width, height, color);    
 	DrawRectangle(posX+move, posY, width, height, color);	
 	DrawRectangle(posX+move, posY-move, width, height, color);
 	DrawRectangle(posX+(2*move), posY-move, width, height, color);	
-	posX += -100;
 	return 0;
 }
-int tetrisZ()
+int tetrisZ(Color color)
 {
-	posX += 150;
-	Color color = GREEN;
 	DrawRectangle(posX, posY, width, height, color);    
 	DrawRectangle(posX+move, posY, width, height, color);	
 	DrawRectangle(posX+move, posY+move, width, height, color);
 	DrawRectangle(posX+(2*move), posY+move, width, height, color);	
-	posX += -150;
 	return 0;
 }
-int tetrisL()
+int tetrisL(Color color)
 {
-	posX += 200;	
-	Color color = ORANGE;
+	rec1 = {float(posX), float(posY), float(width), float(height)};
 	DrawRectangle(posX, posY, width, height, color);    
+	rec2 = {float(posX), float(posY+move), float(width), float(height)};
 	DrawRectangle(posX, posY+move, width, height, color);	
+	rec3 = {float(posX), float(posY+(2*move)), float(width), float(height)};
 	DrawRectangle(posX, posY+(2*move), width, height, color);
+	rec4 = {float(posX+move), float(posY+(2*move)), float(width), float(height)};
 	DrawRectangle(posX+move, posY+(2*move), width, height, color);	
-	posX += -200;
 	return 0;
 }
-int tetrisJ()
+int tetrisJ(Color color)
 {
-	posX += 250; //temp
-	Color color = PINK;
 	DrawRectangle(posX, posY, width, height, color);    
 	DrawRectangle(posX, posY+move, width, height, color);	
 	DrawRectangle(posX, posY+(2*move), width, height, color);
 	DrawRectangle(posX-move, posY+(2*move), width, height, color);	
-	posX += -250; //temp
 	return 0;
 }
-int tetrisT()
+int tetrisT(Color color)
 {
-	Color color = YELLOW;
+	//Color color = YELLOW;
 	DrawRectangle(posX, posY, width, height, color);    
 	DrawRectangle(posX-move, posY, width, height, color);	
 	DrawRectangle(posX+move, posY, width, height, color);
@@ -107,9 +101,32 @@ int userInput()
 	}
 	return 0;
 }
-
-
-
+int gravity()
+{
+	if (frame%100 == 0)
+		{
+			posY += move;
+		}
+	return 0;	
+}
+int invisible()
+{
+	posY += move;
+	tetrisI(BLANK);
+	return 0;
+}
+int collision()
+{
+	if (!CheckCollisionRecs(rec1, border) || !CheckCollisionRecs(rec2, border) || !CheckCollisionRecs(rec3, border) || !CheckCollisionRecs(rec4, border))
+		{
+			DrawText("False", 50,100,20,WHITE);
+		}
+	else
+		{
+			DrawText("True", 50,100,20,WHITE);
+		}
+	return 0;
+}
 
 int main ()
 {
@@ -121,7 +138,6 @@ int main ()
 	InitWindow(1000, 800, "Hello Raylib");
 	SearchAndSetResourceDir("resources");
 	Texture grid = LoadTexture("board_grid.png");
-	
 	// game loop
 	while (!WindowShouldClose())		// run the loop until the user presses ESCAPE or presses the Close button on the window
 	{
@@ -130,21 +146,19 @@ int main ()
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
 		DrawTexture(grid, 300, 0, GRAY);
-		if (frame%100 == 0)
-			{
-				posY += move;
-			}
+		gravity();
 
-		//tetrisO();
-		//tetrisI();
-		//tetrisS();
-		//tetrisZ();		
-		//tetrisL();		
-		//tetrisJ();
-		tetrisT();	
+		//tetrisO(YELLOW);
+		//tetrisI(BLUE);
+		//tetrisS(RED);
+		//tetrisZ(GREEN);		
+		tetrisL(ORANGE);		
+		//tetrisJ(PINK);
+		//tetrisT(PURPLE);	
 		
 		userInput();
 		
+		collision();
 		frame += 1;
 		std::string text = std::to_string(frame);
 		const char * cstr = text.c_str();
