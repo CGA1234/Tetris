@@ -8,6 +8,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 */
 #include "iostream"
 #include "raylib.h"
+#include <string>
 
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 int posX = 300;
@@ -142,7 +143,9 @@ int main ()
 		userInput();
 		
 		frame += 1;
-		std::cout << time << '\n';
+		std::string text = std::to_string(frame);
+		const char * cstr = text.c_str();
+		DrawText(cstr, 50,200,20,WHITE);
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
 		EndDrawing();
 	}
