@@ -9,14 +9,22 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include "iostream"
 #include "raylib.h"
 #include <string>
+#include <cstdlib>
 
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
+
 int posX = 500;
 int posY = 0;
 int width = 40;
 int height = 40;
 int frame = 100;
 int move = 40; // how much a tile moves by, a unit of space in between squares
+int lastX;
+int lastY;
+int statTimer;
+int startposX = 400;
+int colNum;
+int randomNum = rand() % 8;
 
 bool right;
 bool left;
@@ -26,11 +34,59 @@ Rectangle rec1;
 Rectangle rec2;
 Rectangle rec3;
 Rectangle rec4;
-Rectangle border = {float(300),float(0),float(380),float(800)};
+Rectangle border = {float(280),float(0),float(380),float(800)};
 
+const int boardWidth = 10;
+const int boardHeight = 20;
+const int data = 2;
+int board[boardHeight][boardWidth][data] = {0};
 
-int tetrisO(Color color, int startposX)
+Color color;
+
+Color getColor(int colNum)
 {
+    if (colNum == 11)
+        return YELLOW;
+    else if (colNum == 12)
+        return BLUE;
+    else if (colNum == 13)
+        return RED;
+    else if (colNum == 14)
+        return GREEN;
+    else if (colNum == 15)
+        return ORANGE;
+    else if (colNum == 16)
+        return PINK;
+    else if (colNum == 17)
+        return PURPLE;
+    else
+        return BLACK;
+}
+
+int lockBlock()
+{
+	Rectangle blocks[4] = { rec1, rec2, rec3, rec4 };
+    for (int i = 0; i < 4; i++)
+    {
+        int gridX = (int)(blocks[i].x - 280) / move;
+        int gridY = (int)(blocks[i].y) / move;
+
+        if (gridX >= 0 && gridX < boardWidth && gridY >= 0 && gridY < boardHeight)
+        {
+            board[gridY][gridX][0] = 1;
+			board[gridY][gridX][1] = colNum;
+        }
+    }
+    posX = 11 * move;
+    posY = 0;
+	randomNum = rand() % 8;
+	return 0;
+}
+
+int tetrisO(int startposX)
+{
+	colNum = 11;
+	color = getColor(colNum);
 	if (posY<40)
 	{
 	posX = startposX;
@@ -45,8 +101,10 @@ int tetrisO(Color color, int startposX)
 	DrawRectangleRec(rec4, color);   
 	return 0;
 }
-int tetrisI(Color color, int startposX)
+int tetrisI(int startposX)
 {
+	colNum = 12;
+	color = getColor(colNum);
 	if (posY<40)
 	{
 	posX = startposX;
@@ -61,8 +119,10 @@ int tetrisI(Color color, int startposX)
 	DrawRectangleRec(rec4, color);   	
 	return 0;
 }
-int tetrisS(Color color, int startposX)
+int tetrisS(int startposX)
 {
+	colNum = 13;
+	color = getColor(colNum);
 	if (posY<40)
 	{
 	posX = startposX;
@@ -77,8 +137,10 @@ int tetrisS(Color color, int startposX)
 	DrawRectangleRec(rec4, color);   
 	return 0;
 }
-int tetrisZ(Color color, int startposX)
+int tetrisZ(int startposX)
 {
+	colNum = 14;
+	color = getColor(colNum);
 	if (posY<40)
 	{
 	posX = startposX;
@@ -93,8 +155,10 @@ int tetrisZ(Color color, int startposX)
 	DrawRectangleRec(rec4, color);	
 	return 0;
 }
-int tetrisL(Color color, int startposX)
+int tetrisL(int startposX)
 {
+	colNum = 15;
+	color = getColor(colNum);
 	if (posY<40)
 	{
 	posX = startposX;
@@ -109,8 +173,10 @@ int tetrisL(Color color, int startposX)
 	DrawRectangleRec(rec4, color);	
 	return 0;
 }
-int tetrisJ(Color color, int startposX)
+int tetrisJ(int startposX)
 {
+	colNum = 16;
+	color = getColor(colNum);
 	if (posY<40)
 	{
 	posX = startposX;
@@ -125,8 +191,10 @@ int tetrisJ(Color color, int startposX)
 	DrawRectangleRec(rec4, color);   
 	return 0;
 }
-int tetrisT(Color color, int startposX)
+int tetrisT(int startposX)
 {
+	colNum = 17;
+	color = getColor(colNum);
 	if (posY<40)
 	{
 	posX = startposX;
@@ -195,14 +263,17 @@ int userInput(bool right,bool left,bool down)
 {
 	if (IsKeyPressed(KEY_D) && right)
 	{
+		lastX = posX;
 		posX += move;
 	}
 	if (IsKeyPressed(KEY_A) && left)
 	{
+		lastX = posX;
 		posX += -move;
 	}
 	if (IsKeyPressed(KEY_S) && down)
 	{
+		lastY = posY;
 		posY += move;
 	}
 	return 0;
@@ -211,6 +282,7 @@ int gravity()
 {
 	if (frame%100 == 0 && frame > 200 && raycastD())
 		{
+			lastY = posY;
 			posY += move;
 		}
 	return 0;	
@@ -225,6 +297,54 @@ int collision()
 		{
 			DrawText("True", 50,100,20,WHITE);
 		}
+	return 0;
+}
+int drawBoard()
+{
+    for (int y = 0; y < boardHeight; y++)
+    {
+        for (int x = 0; x < boardWidth; x++)
+        {
+            if (board[y][x][0] == 1)
+            {
+                DrawRectangle(280 + (x * move),y * move,width, height, getColor(board[y][x][1]));
+            }
+        }
+    }
+	return 0;
+}
+
+int spawnTetris()
+{
+	if (randomNum == 0)
+	{
+		tetrisO(startposX);
+	}
+	if (randomNum == 1)
+	{
+		tetrisI(startposX);
+	}
+		if (randomNum == 2)
+	{
+		tetrisS(startposX);
+	}
+		if (randomNum == 3)
+	{
+		tetrisZ(startposX);
+	}
+		if (randomNum == 4)
+	{
+		tetrisL(startposX);
+	}
+		if (randomNum == 5)
+	{
+		tetrisJ(startposX);
+	}
+		if (randomNum == 6)
+	{
+		tetrisT(startposX);
+	}
+
 	return 0;
 }
 
@@ -246,20 +366,35 @@ int main ()
 		// Setup the back buffer for drawing (clear color and depth buffers)
 		ClearBackground(BLACK);
 		DrawTexture(grid, 280, 0, GRAY);
+		drawBoard();
 		right = bool(raycastR());
 		left =  bool(raycastL());
 		down = bool(raycastD());
 		userInput(right, left, down);
 		gravity();
 
-		//tetrisO(YELLOW, (2*move));
-		//tetrisI(BLUE, (5*move));
-		//tetrisS(RED, (8*move));
-		tetrisZ(GREEN, (11*move));		
-		//tetrisL(ORANGE, (14*move));		
-		//tetrisJ(PINK, (17*move));
-		//tetrisT(PURPLE, (20*move));	
+		
+		spawnTetris();
+
 		collision();
+		
+		//Tetris colNum staying still
+		if (posX != lastX || posY != lastY)
+		{
+			statTimer = 0;
+			lastX =posX;
+			lastY = posY;
+		}
+		else
+		{
+			statTimer += 1;
+		}
+		if (statTimer >= 100)
+		{
+			lockBlock();
+			statTimer = 0;
+		}
+
 		//hud
 		frame += 1;
 		std::string strframe = std::to_string(frame);
@@ -274,9 +409,17 @@ int main ()
 		const char * cstrposY = strposY.c_str();
 		DrawText(cstrposY, 800,200,20,WHITE);
 
-		std::string strcollisionr = std::to_string(right);
-		const char * cstrcollisionr = strcollisionr.c_str();
-		DrawText(cstrcollisionr, 800,300,20,WHITE);		
+		std::string strstatTimer = std::to_string(statTimer);
+		const char * cstrstatTimer = strstatTimer.c_str();
+		DrawText(cstrstatTimer, 800,300,20,WHITE);
+		
+		std::string strlastX = std::to_string(lastX);
+		const char * cstrlastX = strlastX.c_str();
+		DrawText(cstrlastX, 750,400,20,ORANGE);
+
+		std::string strlastY = std::to_string(lastY);
+		const char * cstrlastY = strlastY.c_str();
+		DrawText(cstrlastY, 800,400,20,ORANGE);
 
 		
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
