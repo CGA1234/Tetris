@@ -25,6 +25,7 @@ int statTimer;
 int startposX = 400;
 int colNum;
 int randomNum = rand() % 8;
+int gravitystrength = 60;
 
 bool right;
 bool left;
@@ -299,7 +300,7 @@ int userInput(bool right,bool left,bool down)
 		lastX = posX;
 		posX += move;
 	}
-	if (IsKeyPressed(KEY_A) && left == true)
+	if (IsKeyPressed(KEY_A) && left)
 	{
 		lastX = posX;
 		posX += -move;
@@ -313,7 +314,7 @@ int userInput(bool right,bool left,bool down)
 }
 int gravity()
 {
-	if (frame%80 == 0 && raycastD())
+	if (frame%gravitystrength == 0 && raycastD())
 		{
 			lastY = posY;
 			posY += move;
@@ -381,6 +382,37 @@ int spawnTetris()
 	return 0;
 }
 
+int clearRow()
+{
+    int row = 0;
+	for (int y = 0; y < boardHeight; y++)
+    {
+		row = 0;
+		for (int x = 0; x < boardWidth; x++)
+        {
+			if (board[y][x][0] == 1)
+			{
+				row +=1;
+			}
+			else
+			{
+				row = 0;
+			}
+			if (row == 10)
+			{
+				break;
+			}    
+		}
+		if (row == 10)
+		{
+			for (int x = 0; x < boardWidth; x++)
+			{
+				board[y][x][0] = 0;
+			}
+		}
+	}
+	return 0;
+}
 
 int main ()
 {
@@ -413,10 +445,9 @@ int main ()
 		collision();
 		
 		//Tetris colNum staying still
-		if (posX != lastX || posY != lastY)
+		if (posY != lastY)
 		{
 			statTimer = 0;
-			lastX =posX;
 			lastY = posY;
 		}
 		else
@@ -426,9 +457,9 @@ int main ()
 		if (statTimer >= 100)
 		{
 			lockBlock();
+			clearRow();
 			statTimer = 0;
 		}
-
 
 		//hud
 		frame += 1;
@@ -448,9 +479,9 @@ int main ()
 		const char * cstrstatTimer = strstatTimer.c_str();
 		DrawText(cstrstatTimer, 800,300,20,WHITE);
 		
-		std::string strleft = std::to_string(left);
+		/*std::string strleft = std::to_string(left);
 		const char * cstrleft = strleft.c_str();
-		DrawText(cstrleft, 750,400,20,ORANGE);
+		DrawText(cstrleft, 750,400,20,ORANGE);*/
 
 		
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
