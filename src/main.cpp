@@ -219,6 +219,16 @@ int raycastR()
 	rec3r.x +=move;
 	Rectangle rec4r = rec4;
 	rec4r.x +=move;
+	Rectangle blocks[4] = { rec1r, rec2r, rec3r, rec4r };
+	for (int i = 0; i < 4; i++)	
+	{
+		int gridX = (int)(blocks[i].x - 280) / move;
+    	int gridY = (int)(blocks[i].y) / move;
+		if (board[gridY][gridX][0] == 1)
+		{
+			return false;
+		}
+	}	
 	if (CheckCollisionRecs(rec1r, border) && CheckCollisionRecs(rec2r, border) && CheckCollisionRecs(rec3r, border) && CheckCollisionRecs(rec4r, border))
 	{
 		return true;
@@ -235,6 +245,17 @@ int raycastD()
 	rec3d.y +=move;
 	Rectangle rec4d = rec4;
 	rec4d.y +=move;
+	Rectangle blocks[4] = { rec1d, rec2d, rec3d, rec4d };
+	for (int i = 0; i < 4; i++)	
+	{
+		int gridX = (int)(blocks[i].x - 280) / move;
+    	int gridY = (int)(blocks[i].y) / move;
+		if (board[gridY][gridX][0] == 1)
+		{
+			return false;
+		}
+	}	
+	
 	if (CheckCollisionRecs(rec1d, border) && CheckCollisionRecs(rec2d, border) && CheckCollisionRecs(rec3d, border) && CheckCollisionRecs(rec4d, border))
 	{
 		return true;
@@ -251,10 +272,22 @@ int raycastL()
 	rec3l.x += -move;
 	Rectangle rec4l = rec4;
 	rec4l.x += -move;
+	Rectangle blocks[4] = { rec1l, rec2l, rec3l, rec4l };
+	
+	for (int i = 0; i < 4; i++)	
+	{
+		int gridX = (int)(blocks[i].x - 280) / move;
+    	int gridY = (int)(blocks[i].y) / move;
+		if (board[gridY][gridX][0] == 1)
+		{
+			return false;
+		}
+	}	
 	if (CheckCollisionRecs(rec1l, border) && CheckCollisionRecs(rec2l, border) && CheckCollisionRecs(rec3l, border) && CheckCollisionRecs(rec4l, border))
 	{
 		return true;
 	}
+
 	return 0;
 }
 
@@ -266,7 +299,7 @@ int userInput(bool right,bool left,bool down)
 		lastX = posX;
 		posX += move;
 	}
-	if (IsKeyPressed(KEY_A) && left)
+	if (IsKeyPressed(KEY_A) && left == true)
 	{
 		lastX = posX;
 		posX += -move;
@@ -280,7 +313,7 @@ int userInput(bool right,bool left,bool down)
 }
 int gravity()
 {
-	if (frame%100 == 0 && frame > 200 && raycastD())
+	if (frame%80 == 0 && raycastD())
 		{
 			lastY = posY;
 			posY += move;
@@ -348,6 +381,7 @@ int spawnTetris()
 	return 0;
 }
 
+
 int main ()
 {
 	
@@ -395,6 +429,7 @@ int main ()
 			statTimer = 0;
 		}
 
+
 		//hud
 		frame += 1;
 		std::string strframe = std::to_string(frame);
@@ -413,13 +448,9 @@ int main ()
 		const char * cstrstatTimer = strstatTimer.c_str();
 		DrawText(cstrstatTimer, 800,300,20,WHITE);
 		
-		std::string strlastX = std::to_string(lastX);
-		const char * cstrlastX = strlastX.c_str();
-		DrawText(cstrlastX, 750,400,20,ORANGE);
-
-		std::string strlastY = std::to_string(lastY);
-		const char * cstrlastY = strlastY.c_str();
-		DrawText(cstrlastY, 800,400,20,ORANGE);
+		std::string strleft = std::to_string(left);
+		const char * cstrleft = strleft.c_str();
+		DrawText(cstrleft, 750,400,20,ORANGE);
 
 		
 		// end the frame and get ready for the next one  (display frame, poll input, etc...)
