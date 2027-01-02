@@ -10,6 +10,7 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 #include "raylib.h"
 #include <string>
 #include <cstdlib>
+#include <ctime>
 
 #include "resource_dir.h"	// utility header for SearchAndSetResourceDir
 
@@ -24,17 +25,22 @@ int lastY;
 int statTimer;
 int startposX = 400;
 int colNum;
-int randomNum = rand() % 8;
+int randomNum = rand() % 7;
 int gravitystrength = 60;
+int clearedY;
 
 bool right;
 bool left;
 bool down;
 
+std::string strblock = "0";
+
 Rectangle rec1;
 Rectangle rec2;
 Rectangle rec3;
 Rectangle rec4;
+Rectangle tetrisBlocks[4] = { rec1, rec2, rec3, rec4 };
+
 Rectangle border = {float(280),float(0),float(380),float(800)};
 
 const int boardWidth = 10;
@@ -80,7 +86,7 @@ int lockBlock()
     }
     posX = 11 * move;
     posY = 0;
-	randomNum = rand() % 8;
+	randomNum = rand() % 7;
 	return 0;
 }
 
@@ -93,14 +99,10 @@ int tetrisO(int startposX)
 	posX = startposX;
 	}
 	rec1 = {float(posX), float(posY), float(width), float(height)};    
-	DrawRectangleRec(rec1, color);
 	rec2 = {float(posX+move), float(posY+move), float(width), float(height)};
-	DrawRectangleRec(rec2, color);   	
 	rec3 = {float(posX+move), float(posY), float(width), float(height)};
-	DrawRectangleRec(rec3, color);   
-	rec4 = {float(posX), float(posY+move), float(width), float(height)};
-	DrawRectangleRec(rec4, color);   
-	return 0;
+	rec4 = {float(posX), float(posY+move), float(width), float(height)}; 
+	return 11;
 }
 int tetrisI(int startposX)
 {
@@ -111,14 +113,10 @@ int tetrisI(int startposX)
 	posX = startposX;
 	}
 	rec1 = {float(posX), float(posY), float(width), float(height)};    
-	DrawRectangleRec(rec1, color);   
 	rec2 = {float(posX), float(posY+move), float(width), float(height)};
-	DrawRectangleRec(rec2, color);   
 	rec3 = {float(posX), float(posY+(2*move)), float(width), float(height)};
-	DrawRectangleRec(rec3, color);   
 	rec4 = {float(posX), float(posY+(3*move)), float(width), float(height)};
-	DrawRectangleRec(rec4, color);   	
-	return 0;
+	return 12;
 }
 int tetrisS(int startposX)
 {
@@ -129,14 +127,10 @@ int tetrisS(int startposX)
 	posX = startposX;
 	}
 	rec1 = {float(posX), float(posY), float(width), float(height)};    
-	DrawRectangleRec(rec1, color);   
-	rec2 = {float(posX+move), float(posY), float(width), float(height)};
-	DrawRectangleRec(rec2, color);   	
-	rec3 = {float(posX+move), float(posY-move), float(width), float(height)};
-	DrawRectangleRec(rec3, color);   
-	rec4 = {float(posX+(2*move)), float(posY-move), float(width), float(height)};
-	DrawRectangleRec(rec4, color);   
-	return 0;
+	rec2 = {float(posX-move), float(posY), float(width), float(height)};	
+	rec3 = {float(posX), float(posY-move), float(width), float(height)};  
+	rec4 = {float(posX+(move)), float(posY-move), float(width), float(height)};   
+	return 13;
 }
 int tetrisZ(int startposX)
 {
@@ -146,15 +140,11 @@ int tetrisZ(int startposX)
 	{
 	posX = startposX;
 	}
-	rec1 = {float(posX), float(posY), float(width), float(height)};    
-	DrawRectangleRec(rec1, color);    
-	rec2 = {float(posX+move), float(posY), float(width), float(height)};
-	DrawRectangleRec(rec2, color);	
-	rec3 = {float(posX+move), float(posY+move), float(width), float(height)};
-	DrawRectangleRec(rec3, color);   
-	rec4 = {float(posX+(2*move)), float(posY+move), float(width), float(height)};
-	DrawRectangleRec(rec4, color);	
-	return 0;
+	rec1 = {float(posX), float(posY), float(width), float(height)};     
+	rec2 = {float(posX+move), float(posY), float(width), float(height)};	
+	rec3 = {float(posX), float(posY-move), float(width), float(height)};
+	rec4 = {float(posX-(move)), float(posY-move), float(width), float(height)};
+	return 14;
 }
 int tetrisL(int startposX)
 {
@@ -164,15 +154,11 @@ int tetrisL(int startposX)
 	{
 	posX = startposX;
 	}
-	rec1 = {float(posX), float(posY), float(width), float(height)};
-	DrawRectangleRec(rec1, color);    
-	rec2 = {float(posX), float(posY+move), float(width), float(height)};
-	DrawRectangleRec(rec2, color);	
-	rec3 = {float(posX), float(posY+(2*move)), float(width), float(height)};
-	DrawRectangleRec(rec3, color);
-	rec4 = {float(posX+move), float(posY+(2*move)), float(width), float(height)};
-	DrawRectangleRec(rec4, color);	
-	return 0;
+	rec1 = {float(posX), float(posY), float(width), float(height)}; 
+	rec2 = {float(posX), float(posY-move), float(width), float(height)};
+	rec3 = {float(posX), float(posY+(move)), float(width), float(height)};
+	rec4 = {float(posX+move), float(posY+(move)), float(width), float(height)};
+	return 15;
 }
 int tetrisJ(int startposX)
 {
@@ -183,14 +169,10 @@ int tetrisJ(int startposX)
 	posX = startposX;
 	}
 	rec1 = {float(posX), float(posY), float(width), float(height)};    
-	DrawRectangleRec(rec1, color);	
-	rec2 = {float(posX), float(posY+(2*move)), float(width), float(height)};
-	DrawRectangleRec(rec2, color);   
+	rec2 = {float(posX), float(posY-(move)), float(width), float(height)};
 	rec3 = {float(posX), float(posY+move), float(width), float(height)};
-	DrawRectangleRec(rec3, color);   
-	rec4 = {float(posX-move), float(posY+(2*move)), float(width), float(height)};
-	DrawRectangleRec(rec4, color);   
-	return 0;
+	rec4 = {float(posX-move), float(posY+(move)), float(width), float(height)};
+	return 16;
 }
 int tetrisT(int startposX)
 {
@@ -201,14 +183,10 @@ int tetrisT(int startposX)
 	posX = startposX;
 	}
 	rec1 = {float(posX), float(posY), float(width), float(height)};
-	DrawRectangleRec(rec1, color);
-	rec2 = {float(posX-move), float(posY), float(width), float(height)};
-	DrawRectangleRec(rec2, color);   
-	rec3 = {float(posX+move), float(posY), float(width), float(height)};
-	DrawRectangleRec(rec3, color);   
+	rec2 = {float(posX-move), float(posY), float(width), float(height)}; 
+	rec3 = {float(posX+move), float(posY), float(width), float(height)};  
 	rec4 = {float(posX), float(posY+move), float(width), float(height)};
-	DrawRectangleRec(rec4, color);   
-	return 0;
+	return 17;
 }
 int raycastR()
 {
@@ -292,26 +270,6 @@ int raycastL()
 	return 0;
 }
 
-
-int userInput(bool right,bool left,bool down)
-{
-	if (IsKeyPressed(KEY_D) && right)
-	{
-		lastX = posX;
-		posX += move;
-	}
-	if (IsKeyPressed(KEY_A) && left)
-	{
-		lastX = posX;
-		posX += -move;
-	}
-	if (IsKeyPressed(KEY_S) && down)
-	{
-		lastY = posY;
-		posY += move;
-	}
-	return 0;
-}
 int gravity()
 {
 	if (frame%gravitystrength == 0 && raycastD())
@@ -384,39 +342,181 @@ int spawnTetris()
 
 int clearRow()
 {
-    int row = 0;
-	for (int y = 0; y < boardHeight; y++)
+    for (int y = boardHeight - 1; y >= 0; y--)
     {
-		row = 0;
-		for (int x = 0; x < boardWidth; x++)
+        bool full = true;
+        for (int x = 0; x < boardWidth; x++)
         {
-			if (board[y][x][0] == 1)
-			{
-				row +=1;
-			}
-			else
-			{
-				row = 0;
-			}
-			if (row == 10)
-			{
-				break;
-			}    
-		}
-		if (row == 10)
-		{
-			for (int x = 0; x < boardWidth; x++)
-			{
-				board[y][x][0] = 0;
-			}
-		}
+            if (board[y][x][0] == 0)
+            {
+                full = false;
+                break;
+            }
+        }
+        if (full)
+        {
+            for (int row = y; row > 0; row--)
+            {
+                for (int x = 0; x < boardWidth; x++)
+                {
+                    board[row][x][0] = board[row - 1][x][0];
+                    board[row][x][1] = board[row - 1][x][1];
+                }
+            }
+            for (int x = 0; x < boardWidth; x++)
+            {
+                board[0][x][0] = 0;
+                board[0][x][1] = 0;
+            }
+            y++;
+        }
+    }
+    return 0;
+}
+
+int getTetrisBlock(char num)
+{
+	if (num == 11)
+	{
+		strblock = "O";
+	}
+	if (num == 12)
+	{
+		strblock = "I";
+	}
+	if (num == 13)
+	{
+		strblock = "S";
+	}
+	if (num == 14)
+	{
+		strblock = "Z";
+	}
+	if (num == 15)
+	{
+		strblock = "L";
+	}
+	if (num == 16)
+	{
+		strblock = "J";
+	}
+	if (num == 17)
+	{
+		strblock = "T";
 	}
 	return 0;
 }
 
+
+int rotate()
+{
+    int offsets[4][2];
+
+    Rectangle blocks[4] = { rec1, rec2, rec3, rec4 };
+
+    for (int i = 0; i < 4; i++)
+    {
+        offsets[i][0] = (blocks[i].x - rec1.x) / move;
+        offsets[i][1] = (blocks[i].y - rec1.y) / move;
+    }
+
+    Rectangle rotated[4];
+
+    for (int i = 0; i < 4; i++)
+    {
+        int newX = -offsets[i][1];
+        int newY = offsets[i][0];
+
+        rotated[i] = {
+            rec1.x + newX * move,
+            rec1.y + newY * move,
+            float(width),
+            float(height)
+        };
+    }
+    for (int i = 0; i < 4; i++)
+    {
+        if (!CheckCollisionRecs(rotated[i], border))
+            return 0;
+
+        int gridX = (int)(rotated[i].x - 280) / move;
+        int gridY = (int)(rotated[i].y) / move;
+
+        if (gridX < 0 || gridX >= boardWidth ||
+            gridY < 0 || gridY >= boardHeight)
+            return 0;
+
+        if (board[gridY][gridX][0] == 1)
+            return 0;
+    }
+
+    rec1 = rotated[0];
+    rec2 = rotated[1];
+    rec3 = rotated[2];
+    rec4 = rotated[3];
+
+    posX = rec1.x;
+    posY = rec1.y;
+	return 0;
+}
+
+int userInput(bool right,bool left,bool down)
+{
+	if (IsKeyPressed(KEY_D) && right)
+	{
+		lastX = posX;
+		posX += move;
+	}
+	if (IsKeyPressed(KEY_A) && left)
+	{
+		lastX = posX;
+		posX += -move;
+	}
+	if (IsKeyPressed(KEY_S) && down)
+	{
+		lastY = posY;
+		posY += move;
+	}
+	if (IsKeyPressed(KEY_SPACE))
+	{
+		rotate();
+	}	
+	return 0;
+}
+
+int drawTetris()
+{
+	DrawRectangleRec(rec1, color);
+    DrawRectangleRec(rec2, color);
+    DrawRectangleRec(rec3, color);
+    DrawRectangleRec(rec4, color);
+    return 0;
+}
+
+
+int updateTetris()
+{
+    int changeX = posX - (int)rec1.x;
+    int changeY = posY - (int)rec1.y;
+
+    rec1.x += changeX;
+    rec2.x += changeX;
+    rec3.x += changeX;
+    rec4.x += changeX;
+
+    rec1.y += changeY;
+    rec2.y += changeY;
+    rec3.y += changeY;
+    rec4.y += changeY;
+	return 0;
+}
+
+
 int main ()
 {
-	
+	srand(time(0)); //random num when program runs
+	randomNum = rand() % 7;
+	spawnTetris();
 	// Tell the window to use vsync and work on high DPI displays
 	SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_HIGHDPI);
 
@@ -438,10 +538,9 @@ int main ()
 		down = bool(raycastD());
 		userInput(right, left, down);
 		gravity();
-
-		
-		spawnTetris();
-
+		updateTetris();
+		getTetrisBlock(colNum);
+		drawTetris();
 		collision();
 		
 		//Tetris colNum staying still
@@ -454,10 +553,11 @@ int main ()
 		{
 			statTimer += 1;
 		}
-		if (statTimer >= 100)
+		if (statTimer >= 60)
 		{
 			lockBlock();
 			clearRow();
+    		spawnTetris();
 			statTimer = 0;
 		}
 
@@ -479,6 +579,9 @@ int main ()
 		const char * cstrstatTimer = strstatTimer.c_str();
 		DrawText(cstrstatTimer, 800,300,20,WHITE);
 		
+		const char * cstrblock = strblock.c_str();
+		DrawText(cstrblock, 800,400,20,ORANGE);		
+
 		/*std::string strleft = std::to_string(left);
 		const char * cstrleft = strleft.c_str();
 		DrawText(cstrleft, 750,400,20,ORANGE);*/
