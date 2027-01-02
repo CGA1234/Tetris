@@ -16,8 +16,8 @@ by Jeffery Myers is marked with CC0 1.0. To view a copy of this license, visit h
 
 int posX = 500;
 int posY = 0;
-int width = 40;
-int height = 40;
+int blockWidth = 40;
+int blockHeight = 40;
 int frame = 100;
 int move = 40; // how much a tile moves by, a unit of space in between squares
 int lastX;
@@ -25,10 +25,11 @@ int lastY;
 int statTimer;
 int startposX = 400;
 int colNum;
-int randomNum = rand() % 7;
+int currentRandomNum;
+int randomNum;
 int gravitystrength = 60;
 int clearedY;
-
+int linesCleared;
 bool right;
 bool left;
 bool down;
@@ -39,6 +40,12 @@ Rectangle rec1;
 Rectangle rec2;
 Rectangle rec3;
 Rectangle rec4;
+Rectangle rec1stat;
+Rectangle rec2stat;
+Rectangle rec3stat;
+Rectangle rec4stat;
+
+
 Rectangle tetrisBlocks[4] = { rec1, rec2, rec3, rec4 };
 
 Rectangle border = {float(280),float(0),float(380),float(800)};
@@ -90,7 +97,7 @@ int lockBlock()
 	return 0;
 }
 
-int tetrisO(int startposX)
+int tetrisO(int startposX, float xPos, float yPos, float width, float height)
 {
 	colNum = 11;
 	color = getColor(colNum);
@@ -104,7 +111,7 @@ int tetrisO(int startposX)
 	rec4 = {float(posX), float(posY+move), float(width), float(height)}; 
 	return 11;
 }
-int tetrisI(int startposX)
+int tetrisI(int startposX, float xPos, float yPos, float width, float height)
 {
 	colNum = 12;
 	color = getColor(colNum);
@@ -118,7 +125,7 @@ int tetrisI(int startposX)
 	rec4 = {float(posX), float(posY+(3*move)), float(width), float(height)};
 	return 12;
 }
-int tetrisS(int startposX)
+int tetrisS(int startposX, float xPos, float yPos, float width, float height)
 {
 	colNum = 13;
 	color = getColor(colNum);
@@ -132,7 +139,7 @@ int tetrisS(int startposX)
 	rec4 = {float(posX+(move)), float(posY-move), float(width), float(height)};   
 	return 13;
 }
-int tetrisZ(int startposX)
+int tetrisZ(int startposX, float xPos, float yPos, float width, float height)
 {
 	colNum = 14;
 	color = getColor(colNum);
@@ -146,7 +153,7 @@ int tetrisZ(int startposX)
 	rec4 = {float(posX-(move)), float(posY-move), float(width), float(height)};
 	return 14;
 }
-int tetrisL(int startposX)
+int tetrisL(int startposX, float xPos, float yPos, float width, float height)
 {
 	colNum = 15;
 	color = getColor(colNum);
@@ -160,7 +167,7 @@ int tetrisL(int startposX)
 	rec4 = {float(posX+move), float(posY+(move)), float(width), float(height)};
 	return 15;
 }
-int tetrisJ(int startposX)
+int tetrisJ(int startposX, float xPos, float yPos, float width, float height)
 {
 	colNum = 16;
 	color = getColor(colNum);
@@ -174,7 +181,7 @@ int tetrisJ(int startposX)
 	rec4 = {float(posX-move), float(posY+(move)), float(width), float(height)};
 	return 16;
 }
-int tetrisT(int startposX)
+int tetrisT(int startposX, float xPos, float yPos, float width, float height)
 {
 	colNum = 17;
 	color = getColor(colNum);
@@ -279,18 +286,6 @@ int gravity()
 		}
 	return 0;	
 }
-int collision()
-{
-	if (!CheckCollisionRecs(rec1, border) || !CheckCollisionRecs(rec2, border) || !CheckCollisionRecs(rec3, border) || !CheckCollisionRecs(rec4, border))
-		{
-			DrawText("False", 50,100,20,WHITE);
-		}
-	else
-		{
-			DrawText("True", 50,100,20,WHITE);
-		}
-	return 0;
-}
 int drawBoard()
 {
     for (int y = 0; y < boardHeight; y++)
@@ -299,44 +294,44 @@ int drawBoard()
         {
             if (board[y][x][0] == 1)
             {
-                DrawRectangle(280 + (x * move),y * move,width, height, getColor(board[y][x][1]));
+                DrawRectangle(280 + (x * move),y * move, blockWidth, blockHeight, getColor(board[y][x][1]));
             }
         }
     }
 	return 0;
 }
 
-int spawnTetris()
+int spawnTetris(int startpos, int xPos, int yPos, int width, int height)
 {
-	if (randomNum == 0)
+	if (currentRandomNum == 0)
 	{
-		tetrisO(startposX);
+		tetrisO(startpos, xPos, yPos, width, height);
 	}
-	if (randomNum == 1)
+	if (currentRandomNum == 1)
 	{
-		tetrisI(startposX);
+		tetrisI(startpos, xPos, yPos, width, height);
 	}
-		if (randomNum == 2)
+	if (currentRandomNum == 2)
 	{
-		tetrisS(startposX);
+		tetrisS(startpos, xPos, yPos, width, height);
 	}
-		if (randomNum == 3)
+	if (currentRandomNum == 3)
 	{
-		tetrisZ(startposX);
+		tetrisZ(startpos, xPos, yPos, width, height);
 	}
-		if (randomNum == 4)
+	if (currentRandomNum == 4)
 	{
-		tetrisL(startposX);
+		tetrisL(startpos, xPos, yPos, width, height);
 	}
-		if (randomNum == 5)
+	if (currentRandomNum == 5)
 	{
-		tetrisJ(startposX);
+		tetrisJ(startpos, xPos, yPos, width, height);
 	}
-		if (randomNum == 6)
+	if (currentRandomNum == 6)
 	{
-		tetrisT(startposX);
+		tetrisT(startpos, xPos, yPos, width, height);
 	}
-
+	currentRandomNum = randomNum;
 	return 0;
 }
 
@@ -355,7 +350,8 @@ int clearRow()
         }
         if (full)
         {
-            for (int row = y; row > 0; row--)
+            linesCleared += 1;
+			for (int row = y; row > 0; row--)
             {
                 for (int x = 0; x < boardWidth; x++)
                 {
@@ -430,8 +426,8 @@ int rotate()
         rotated[i] = {
             rec1.x + newX * move,
             rec1.y + newY * move,
-            float(width),
-            float(height)
+            float(blockWidth),
+            float(blockHeight)
         };
     }
     for (int i = 0; i < 4; i++)
@@ -515,8 +511,9 @@ int updateTetris()
 int main ()
 {
 	srand(time(0)); //random num when program runs
+	currentRandomNum = rand() % 7;
+	spawnTetris(startposX, posX, posY, blockWidth, blockHeight);
 	randomNum = rand() % 7;
-	spawnTetris();
 	// Tell the window to use vsync and work on high DPI displays
 	SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_HIGHDPI);
 
@@ -541,7 +538,6 @@ int main ()
 		updateTetris();
 		getTetrisBlock(colNum);
 		drawTetris();
-		collision();
 		
 		//Tetris colNum staying still
 		if (posY != lastY)
@@ -557,21 +553,21 @@ int main ()
 		{
 			lockBlock();
 			clearRow();
-    		spawnTetris();
+    		spawnTetris(startposX, posX, posY, blockWidth, blockHeight);
 			statTimer = 0;
 		}
 
 		//hud
 		frame += 1;
-		std::string strframe = std::to_string(frame);
+		std::string strframe = "The time is: " + std::to_string(frame);
 		const char * cstrframe = strframe.c_str();
-		DrawText(cstrframe, 50,200,20,WHITE);
+		DrawText(cstrframe, 100,50,20,WHITE);
 		
-		std::string strposX = std::to_string(posX);
-		const char * cstrposX = strposX.c_str();
-		DrawText(cstrposX, 800,100,20,WHITE);
+		std::string strlinesCleared = "Score: " + std::to_string(linesCleared);
+		const char * cstrlinesCleared = strlinesCleared.c_str();
+		DrawText(cstrlinesCleared, 100,100,20,WHITE);
 		
-		std::string strposY = std::to_string(posY);
+		/*std::string strposY = std::to_string(posY);
 		const char * cstrposY = strposY.c_str();
 		DrawText(cstrposY, 800,200,20,WHITE);
 
@@ -582,7 +578,7 @@ int main ()
 		const char * cstrblock = strblock.c_str();
 		DrawText(cstrblock, 800,400,20,ORANGE);		
 
-		/*std::string strleft = std::to_string(left);
+		std::string strleft = std::to_string(left);
 		const char * cstrleft = strleft.c_str();
 		DrawText(cstrleft, 750,400,20,ORANGE);*/
 
